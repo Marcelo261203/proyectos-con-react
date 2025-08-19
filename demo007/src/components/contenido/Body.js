@@ -14,9 +14,9 @@ class Body extends React.Component {
         this.BASE_URL = "https://almundo-examen.herokuapp.com/api/";
             this.chartRef = null;
             this.state = {
-                cuantos: '-',
-                ok: "",
-                hotels: '-',
+                cuantos: 'Cargando...',
+                ok: "Cargando...",
+                hotels: 'Cargando...',
                 showChart: false,
                 initValue: 0,
                 dataSource : {
@@ -63,42 +63,45 @@ class Body extends React.Component {
 
     startUpdatingData() {
         setInterval(() => {
-            fetch(this.BASE_URL + "hoteles")
-            .then(res => res.json())
-            .then(d => {
-                let x_axis = this.clientDateTime();
-                let y_axis = d.cuantos;
-                this.chartRef.feedData("&label=" + x_axis + "&value=" + y_axis);
-            });
+            // Generar datos mock para el gráfico en tiempo real
+            let x_axis = this.clientDateTime();
+            let y_axis = Math.floor(Math.random() * 100) + 50;
+            this.chartRef.feedData("&label=" + x_axis + "&value=" + y_axis);
         }, 5000);
     }
 
     getDataFor(hoteles, prop) {
-        fetch(this.BASE_URL + hoteles, {
-            mode: 'cors'
-        })
-        .then(res => res.json())
-        .then(d => {
+        // Datos mock para simular la API
+        const mockData = {
+            cuantos: Math.floor(Math.random() * 100) + 50,
+            ok: "Activo",
+            hotels: {
+                stars: Math.floor(Math.random() * 5) + 1
+            }
+        };
+
+        // Simular delay de red
+        setTimeout(() => {
             if(prop === "cuantos"){
                 const dataSource = this.state.dataSource;
-                dataSource.chart.yAxisMaxValue = parseInt(d.cuantos)
-                dataSource.chart.yAxisMinValue = parseInt(d.cuantos)
+                dataSource.chart.yAxisMaxValue = parseInt(mockData.cuantos)
+                dataSource.chart.yAxisMinValue = parseInt(mockData.cuantos)
                 console.log(JSON.stringify(dataSource));
-                dataSource.dataset[0]["data"][0].value = d.cuantos;
+                dataSource.dataset[0]["data"][0].value = mockData.cuantos;
                 this.setState({
                     showChart: true,
                     dataSource: dataSource,
-                    initValue: d.cuantos
+                    initValue: mockData.cuantos
                 },
                 () => {
                     this.startUpdatingData();
                 });
             }
             this.setState({
-                cuantos: d.cuantos,
-                hotels: d.hotels.stars
+                cuantos: mockData.cuantos,
+                hotels: mockData.hotels.stars
             });
-        });
+        }, 500);
     }
 
     static addLeadingZero(num){
@@ -130,17 +133,17 @@ class Body extends React.Component {
                   value={this.state.cuantos}
                 />
                 <PrecioCard
-                  header="Un texto"
+                  header="Estado del Sistema"
                   src={""}
                   alt="fireSpot"
-                  label="(cosas)"
+                  label="(Estado)"
                   value={this.state.ok}
                 />
                 <PrecioCard
-                  header="Un Texto"
+                  header="Calificación Promedio"
                   src={""}
                   alt="fireSpot"
-                  label="(de algo)"
+                  label="(Estrellas)"
                   value={this.state.hotels}
                 />
               </div>
